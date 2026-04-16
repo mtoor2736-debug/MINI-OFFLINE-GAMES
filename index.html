@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Games Hub</title>
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #222;
+    color: white;
+}
+button {
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+}
+.game {
+    display: none;
+    margin-top: 20px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 80px);
+    gap: 5px;
+    justify-content: center;
+}
+.cell {
+    width: 80px;
+    height: 80px;
+    background: #444;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.memory {
+    display: grid;
+    grid-template-columns: repeat(4, 70px);
+    gap: 10px;
+    justify-content: center;
+}
+.card {
+    width: 70px;
+    height: 70px;
+    background: #555;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Mini Games Hub</h1>
+
+<button onclick="showGame('guess')">Guess Number</button>
+<button onclick="showGame('tic')">Tic Tac Toe</button>
+<button onclick="showGame('memory')">Memory Game</button>
+
+<!-- Guess Number -->
+<div id="guess" class="game">
+<h2>Guess the Number (1-100)</h2>
+<input type="number" id="guessInput">
+<button onclick="checkGuess()">Guess</button>
+<p id="guessResult"></p>
+</div>
+
+<!-- Tic Tac Toe -->
+<div id="tic" class="game">
+<h2>Tic Tac Toe</h2>
+<div class="grid" id="board"></div>
+<p id="ticResult"></p>
+</div>
+
+<!-- Memory Game -->
+<div id="memory" class="game">
+<h2>Memory Game</h2>
+<div class="memory" id="memoryBoard"></div>
+</div>
+
+<script>
+// Show Game
+function showGame(id) {
+    document.querySelectorAll('.game').forEach(g => g.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+}
+
+// Guess Number
+let number = Math.floor(Math.random() * 100) + 1;
+
+function checkGuess() {
+    let guess = document.getElementById("guessInput").value;
+    let result = document.getElementById("guessResult");
+
+    if (guess == number) {
+        result.innerText = "🎉 Correct!";
+    } else if (guess > number) {
+        result.innerText = "Too high!";
+    } else {
+        result.innerText = "Too low!";
+    }
+}
+
+// Tic Tac Toe
+let board = document.getElementById("board");
+let current = "X";
+let cells = [];
+
+for (let i = 0; i < 9; i++) {
+    let cell = document.createElement("div");
+    cell.classList.add("cell");
+    cell.onclick = () => move(cell, i);
+    board.appendChild(cell);
+    cells.push("");
+}
+
+function move(cell, i) {
+    if (cells[i] !== "") return;
+    cells[i] = current;
+    cell.innerText = current;
+    current = current === "X" ? "O" : "X";
+    checkWin();
+}
+
+function checkWin() {
+    let wins = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    for (let w of wins) {
+        if (cells[w[0]] && cells[w[0]] === cells[w[1]] && cells[w[1]] === cells[w[2]]) {
+            document.getElementById("ticResult").innerText = cells[w[0]] + " wins!";
+        }
+    }
+}
+
+// Memory Game
+let emojis = ["🍎","🍎","🍌","🍌","🍇","🍇","🍉","🍉"];
+emojis.sort(() => 0.5 - Math.random());
+
+let memoryBoard = document.getElementById("memoryBoard");
+let first = null;
+
+emojis.forEach((emoji, i) => {
+    let card = document.createElement("div");
+    card.classList.add("card");
+    card.onclick = () => flip(card, emoji);
+    memoryBoard.appendChild(card);
+});
+
+function flip(card, emoji) {
+    if (card.innerText) return;
+
+    card.innerText = emoji;
+
+    if (!first) {
+        first = card;
+    } else {
+        if (first.innerText !== card.innerText) {
+            setTimeout(() => {
+                first.innerText = "";
+                card.innerText = "";
+                first = null;
+            }, 500);
+        } else {
+            first = null;
+        }
+    }
+}
+</script>
+
+</body>
+</html>
